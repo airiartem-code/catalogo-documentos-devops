@@ -1,0 +1,138 @@
+# Pipeline de integración continua del Catálogo de Documentos
+# Etapas: validación -> pruebas -> build + pruebas de integración -> deploy simulado
+name: ci-pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:          # permite ejecutarlo a mano desde la pestaña Actions
+
+# Permisos mínimos para el token del workflow (DevSecOps)
+permissions:
+  contents: read
+
+jobs:
+
+  # 1) Validar la configuración declarativa y la higiene del repositorio
+  validar:
+    name: Validar configuración
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar que no se versionó un archivo .env
+        run: |
+          if [ -f .env ]; then echo "ERROR: .env no debe estar en el repositorio"; exit 1; fi
+          echo "OK: solo existe .env.example"
+
+      - name: Crear .env de CI a partir de .env.example
+        run: cp .env.example .env
+
+      - name: Validar compose.yaml (docker compose config)
+        run: |
+          docker compose config --quiet
+          echo "compose.yaml válido. Servicios definidos:"
+          docker compose config --services
+
+  # 2) Pruebas unitarias de la API con pytest
+  test:
+    name: Pruebas unitarias (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r api/requirements-dev.txt
+
+      - name: Ejecutar pruebas
+        run: pytest -v api/tests
+
+  # 3) Construir imágenes, levantar la solución y probar /health y /api/documentos
+  build:
+    name: Build y pruebas de integración
+    runs-on: ubuntu-latest
+    needs: [validar, test]
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Crear .env de CI
+        run: cp .env.example .env
+
+      - name: Construir imágenes (frontend y api)
+        run: docker compose build
+
+      - name: Levantar servicios y esperar healthchecks
+        run: docker compose up -d --wait --wait-timeout 90
+
+      - name: Estado de los servicios
+        run: docker compose ps
+
+      - name: Pruebas de humo (/health y /api/documentos)
+        run: sh scripts/smoke_test.sh
+
+      - name: Logs de los servicios
+        if: always()
+        run: docker compose logs --no-color
+
+      - name: Detener el entorno
+        if: always()
+        run: docker compose down -v
+
+  # 4) (Complementario) Escaneo de vulnerabilidades de las imágenes con Trivy
+  escaneo:
+    name: Escaneo de imágenes (Trivy)
+    runs-on: ubuntu-latest
+    needs: build
+    continue-on-error: true      # informativo: no bloquea el pipeline
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Construir imágenes
+        run: |
+          cp .env.example .env
+          docker compose build
+
+      - name: Escanear catalogo-api y catalogo-frontend
+        run: |
+          for img in catalogo-api:1.0.0 catalogo-frontend:1.0.0; do
+            echo "=== $img"
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+              aquasec/trivy:0.77.0 image --severity HIGH,CRITICAL --ignore-unfixed --no-progress "$img"
+          done
+
+  # 5) Deploy simulado: muestra el procedimiento, no publica en servidores externos
+  deploy-simulado:
+    name: Deploy simulado
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: simulado
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Procedimiento de despliegue (simulado)
+        run: |
+          echo "=== DEPLOY SIMULADO - no se publica en ningún servidor ==="
+          echo "Versión a desplegar: ${GITHUB_SHA::7} (rama ${GITHUB_REF_NAME})"
+          echo "En el equipo de destino se ejecutarían estos comandos:"
+          echo "  git pull origin main"
+          echo "  cp .env.example .env   # y completar los valores reales"
+          echo "  docker compose config --quiet"
+          echo "  docker compose up -d --build --wait"
+          echo "  sh scripts/smoke_test.sh"
+          echo "Si las pruebas fallan, reversión: git checkout <commit-anterior> && docker compose up -d --build"
+          echo "=== Fin del deploy simulado ==="
