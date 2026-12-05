@@ -1,0 +1,19 @@
+# Variables de entorno reales (pueden contener secretos)
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Sistema operativo y editor
+.DS_Store
+.vscode/
+
+# Registros y resultados locales
+*.log
+resultados/
