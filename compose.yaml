@@ -1,0 +1,96 @@
+# =====================================================================
+#  Catálogo de Documentos - Unidad Administrativa
+#  Definición declarativa (Infraestructura como Código) de la solución.
+#  Flujo: Navegador -> frontend (Nginx, puerto 8080) -> api (Flask, 5000 interno)
+#  Uso:   docker compose config        (validar)
+#         docker compose up -d --build (construir y levantar)
+#         docker compose ps            (estado y healthchecks)
+#         docker compose down          (detener y eliminar)
+# =====================================================================
+
+# Nombre del proyecto: prefijo de contenedores, red y volumen
+name: catalogo-documentos
+
+services:
+
+  # -------------------------------------------------------------------
+  # API: entrega el catálogo simulado en /api/documentos y su estado en /health
+  # -------------------------------------------------------------------
+  api:
+    build: ./api                          # se construye desde api/Dockerfile
+    image: catalogo-api:1.0.0             # nombre y versión de la imagen generada
+    container_name: catalogo-api
+    # Variables de entorno: los valores reales vienen del archivo .env (no versionado)
+    environment:
+      APP_ENV: ${APP_ENV:-desarrollo}
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      CATALOGO_NOMBRE: ${CATALOGO_NOMBRE:-Catálogo de Documentos}
+      API_SECRET_KEY: "${API_SECRET_KEY:?Falta API_SECRET_KEY, copie .env.example como .env}"
+      DATA_FILE: /app/data/documentos.json
+      LOG_DIR: /app/registros
+    # Sin "ports": la API NO se publica en el equipo anfitrión.
+    # "expose" solo documenta el puerto interno visible para otros contenedores.
+    expose:
+      - "5000"
+    volumes:
+      - ./api/data:/app/data:ro           # datos simulados, montados en solo lectura
+      - registros_api:/app/registros      # registro de consultas persistente
+    networks:
+      - red_interna
+    # Healthcheck: el servicio se considera sano cuando /health responde 200
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5000/health').status==200 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped               # se reinicia si falla, salvo que se detenga a mano
+    # Prácticas DevSecOps: permisos mínimos
+    read_only: true                       # sistema de archivos de solo lectura...
+    tmpfs:
+      - /tmp                              # ...excepto un /tmp temporal en memoria
+    cap_drop:
+      - ALL                               # sin capacidades especiales de Linux
+    security_opt:
+      - no-new-privileges:true            # impide escalar privilegios
+
+  # -------------------------------------------------------------------
+  # FRONTEND: interfaz web servida por Nginx; reenvía /api y /health a "api"
+  # -------------------------------------------------------------------
+  frontend:
+    build: ./frontend                     # se construye desde frontend/Dockerfile
+    image: catalogo-frontend:1.0.0
+    container_name: catalogo-frontend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"       # único puerto publicado: http://localhost:8080
+    # Espera a que la API esté sana antes de iniciar
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - red_publica
+      - red_interna
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/nginx-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+# ---------------------------------------------------------------------
+# Redes propias del proyecto (segmentación)
+# ---------------------------------------------------------------------
+networks:
+  red_publica:                            # red donde se publica el frontend
+    driver: bridge
+  red_interna:                            # comunicación frontend <-> api por nombre de servicio
+    driver: bridge
+    internal: true                        # sin salida a Internet ni acceso desde el anfitrión
+
+# ---------------------------------------------------------------------
+# Volúmenes con nombre (persisten aunque se recreen los contenedores)
+# ---------------------------------------------------------------------
+volumes:
+  registros_api:

@@ -1,0 +1,27 @@
+:root { --azul: #1f3a5f; --azul2: #2f5d8a; --gris: #f3f5f8; --borde: #d9dee5; --ok: #2e9e5b; --err: #c0392b; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2733; background: var(--gris); }
+.cabecera { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1.4rem 2rem; background: var(--azul); color: #fff; }
+.cabecera h1 { margin: 0; font-size: 1.6rem; }
+.cabecera p { margin: .2rem 0 0; opacity: .85; }
+.estado { display: flex; align-items: center; gap: .5rem; padding: .45rem .9rem; border-radius: 999px; background: rgba(255,255,255,.12); font-size: .9rem; }
+.punto { width: .7rem; height: .7rem; border-radius: 50%; background: #aaa; }
+.estado--ok .punto { background: var(--ok); box-shadow: 0 0 0 3px rgba(46,158,91,.3); }
+.estado--error .punto { background: var(--err); }
+main { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; }
+.resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 1rem; text-align: center; }
+.tarjeta span { display: block; font-size: 1.8rem; font-weight: 700; color: var(--azul2); }
+.tarjeta small { color: #5b6776; }
+.filtros h2 { font-size: 1rem; margin: 1.4rem 0 .6rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip { border: 1px solid var(--azul2); background: #fff; color: var(--azul2); padding: .35rem .8rem; border-radius: 999px; cursor: pointer; font-size: .9rem; }
+.chip--activa, .chip:hover { background: var(--azul2); color: #fff; }
+.tabla { width: 100%; margin-top: 1.2rem; border-collapse: collapse; background: #fff; border: 1px solid var(--borde); border-radius: 10px; overflow: hidden; font-size: .92rem; }
+.tabla th { background: var(--azul2); color: #fff; text-align: left; padding: .6rem; }
+.tabla td { padding: .55rem .6rem; border-top: 1px solid var(--borde); }
+.tabla tr:nth-child(even) td { background: #f8fafc; }
+.error { color: var(--err); }
+.pie { text-align: center; color: #5b6776; font-size: .85rem; padding: 1.5rem; }
+.pie a { color: var(--azul2); }
+@media (max-width: 700px) { .resumen { grid-template-columns: 1fr; } .tabla { font-size: .8rem; } }

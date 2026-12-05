@@ -1,0 +1,14 @@
+[
+  {"id": 1, "codigo": "PRC-001", "titulo": "Procedimiento de solicitud de vacaciones", "categoria": "Procedimientos", "version": "2.1", "area": "Personas", "actualizado": "2026-10-14", "formato": "PDF"},
+  {"id": 2, "codigo": "PRC-002", "titulo": "Procedimiento de rendición de gastos menores", "categoria": "Procedimientos", "version": "1.4", "area": "Finanzas", "actualizado": "2026-09-30", "formato": "PDF"},
+  {"id": 3, "codigo": "PRC-003", "titulo": "Procedimiento de recepción de correspondencia", "categoria": "Procedimientos", "version": "1.0", "area": "Oficina de partes", "actualizado": "2026-08-12", "formato": "DOCX"},
+  {"id": 4, "codigo": "FOR-010", "titulo": "Formulario de solicitud de compra", "categoria": "Formularios", "version": "3.0", "area": "Abastecimiento", "actualizado": "2026-11-02", "formato": "XLSX"},
+  {"id": 5, "codigo": "FOR-011", "titulo": "Formulario de permiso administrativo", "categoria": "Formularios", "version": "1.2", "area": "Personas", "actualizado": "2026-10-21", "formato": "PDF"},
+  {"id": 6, "codigo": "FOR-012", "titulo": "Formulario de préstamo de equipos", "categoria": "Formularios", "version": "1.0", "area": "Soporte TI", "actualizado": "2026-07-05", "formato": "DOCX"},
+  {"id": 7, "codigo": "REG-020", "titulo": "Reglamento interno de orden, higiene y seguridad", "categoria": "Reglamentos", "version": "4.0", "area": "Prevención de riesgos", "actualizado": "2026-03-18", "formato": "PDF"},
+  {"id": 8, "codigo": "REG-021", "titulo": "Política de uso de recursos informáticos", "categoria": "Reglamentos", "version": "2.0", "area": "Soporte TI", "actualizado": "2026-06-09", "formato": "PDF"},
+  {"id": 9, "codigo": "INF-030", "titulo": "Informe mensual de gestión documental (octubre)", "categoria": "Informes", "version": "1.0", "area": "Dirección", "actualizado": "2026-11-05", "formato": "PDF"},
+  {"id": 10, "codigo": "INF-031", "titulo": "Informe de auditoría de archivos compartidos", "categoria": "Informes", "version": "1.1", "area": "Control interno", "actualizado": "2026-10-28", "formato": "DOCX"},
+  {"id": 11, "codigo": "MAN-040", "titulo": "Manual de uso del catálogo de documentos", "categoria": "Manuales", "version": "1.0", "area": "Soporte TI", "actualizado": "2026-12-01", "formato": "PDF"},
+  {"id": 12, "codigo": "MAN-041", "titulo": "Manual de nomenclatura y versionado de archivos", "categoria": "Manuales", "version": "1.3", "area": "Oficina de partes", "actualizado": "2026-11-20", "formato": "PDF"}
+]
